@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "AI Code to Website: 1-Click Publish for ChatGPT, Claude & Gemini",
+  "short_name": "Fylo Deployer",
+  "version": "1.2.1",
+  "description": "Turn HTML from ChatGPT, Claude or Gemini into a live website in one click. No hosting setup, no tokens. Powered by Fylo.Host.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "identity",
+    "contextMenus",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://fylo.host/*"
+  ],
+  "background": {
+    "service_worker": "src/bg/sw.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Fylo Deployer"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "src/content/detect.js",
+        "src/content/sites.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/preview/preview.html",
+        "src/preview/frame.html",
+        "src/preview/frame.js"
+      ],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*"
+      ]
+    }
+  ],
+  "sandbox": {
+    "pages": [
+      "src/preview/frame.html"
+    ]
+  },
+  "content_security_policy": {
+    "sandbox": "sandbox allow-scripts allow-forms allow-popups allow-modals; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; child-src 'self' https:; img-src * data: blob:; font-src * data:; connect-src *;"
+  },
+  "homepage_url": "https://fylo.host",
+  "author": "Fylo.Host"
+}

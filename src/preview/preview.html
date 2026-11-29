@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publish to Fylo</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <header>
+    <img src="../../icons/icon32.png" alt="" class="logo">
+    <label class="name">
+      <span>Site name</span>
+      <input id="name" type="text" maxlength="40" spellcheck="false" autocomplete="off" placeholder="my-ai-site">
+    </label>
+    <div class="seg" role="group" aria-label="Preview size">
+      <button type="button" id="desk" class="on" aria-pressed="true">Desktop</button>
+      <button type="button" id="mob" aria-pressed="false">Mobile</button>
+    </div>
+    <button type="button" id="close" class="x" aria-label="Close">&times;</button>
+  </header>
+
+  <main>
+    <div id="stage" class="stage"><iframe id="frame" src="frame.html" title="Preview"></iframe></div>
+    <div id="zipCard" class="zipcard" hidden>
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M10 9h1M10 12h1M10 15h1"/></svg>
+      <h2 id="zipName"></h2>
+      <p id="zipSize" class="sub"></p>
+      <p class="fine">Fylo unzips it and serves its <b>index.html</b> as the home page, with every image, style and script in the ZIP.</p>
+    </div>
+    <div id="msg" class="msg" hidden></div>
+  </main>
+
+  <footer>
+    <div id="who" class="who"></div>
+    <label id="asNewWrap" class="asnew" hidden><input id="asNew" type="checkbox"> Publish as a new site</label>
+    <button type="button" id="go" class="primary" disabled>Publish</button>
+  </footer>
+
+  <section id="done" class="done" hidden aria-live="polite">
+    <div class="card">
+      <h2 id="doneTitle">Your site is live</h2>
+      <p id="doneSub" class="sub"></p>
+      <div class="url"><a id="url" target="_blank" rel="noopener"></a><button type="button" id="copy">Copy</button></div>
+      <div id="anon" class="anon" hidden>
+        <p class="timer">Live for <b id="left">30:00</b>. After that the link stops working.</p>
+        <button type="button" id="keep" class="primary">Keep it live: start 7-day trial</button>
+        <p class="fine">No card needed. Your site moves into your Fylo account.</p>
+      </div>
+      <div class="row">
+        <a id="open" class="ghost" target="_blank" rel="noopener">Open site</a>
+        <a id="dash" class="ghost" href="https://fylo.host/dashboard" target="_blank" rel="noopener" hidden>Edit in Fylo</a>
+        <button type="button" id="again" class="ghost">Back to preview</button>
+        <button type="button" id="doneClose" class="ghost">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="preview.js"></script>
+</body>
+</html>

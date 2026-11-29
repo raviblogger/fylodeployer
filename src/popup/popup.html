@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fylo Deployer</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../../icons/icon32.png" alt="" class="logo">
+    <div>
+      <h1>Fylo Deployer</h1>
+      <p class="tag">AI code to a live website in one click</p>
+    </div>
+  </header>
+
+  <section class="acct" id="acct"></section>
+
+  <section>
+    <h2>Paste code or upload a file</h2>
+    <textarea id="code" spellcheck="false" placeholder="Paste HTML from any AI chat or editor…"></textarea>
+    <button type="button" id="preview" class="primary">Preview &amp; publish</button>
+    <label class="upload">or upload a <b>.html</b> or <b>.zip</b> file<input id="file" type="file" accept=".html,.htm,.zip,text/html,application/zip"></label>
+  </section>
+
+  <section>
+    <h2>Recent sites</h2>
+    <ul id="recent" class="recent"></ul>
+  </section>
+
+  <footer>On ChatGPT, Claude and Gemini, look for <b>Publish to Fylo</b> under HTML code blocks and in the reply's buttons (Claude also finds HTML and ZIP files it made). Anywhere else, select code and right-click.</footer>
+  <script src="popup.js"></script>
+</body>
+</html>
