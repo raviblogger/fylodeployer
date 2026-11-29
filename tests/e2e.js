@@ -281,6 +281,20 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     assert(mock.log.some((l) => l.path === '/oauth/revoke'));
     ok('Log out revokes the refresh token');
 
+    /* privacy: no chat URL stored; stats switch stops events */
+    const stored = await sw.evaluate(() => chrome.storage.local.get(null));
+    assert(!JSON.stringify(stored).includes('chatgpt.com/c/') && !JSON.stringify(stored).includes('claude.ai/chat/'), 'chat URLs must not be stored');
+    assert(Object.keys(stored['fylo.sites'] || {}).every((k) => /^c_[0-9a-f]{64}$/.test(k)));
+    const before = mock.log.filter((l) => l.event).length;
+    await pop2.uncheck('#stats');
+    await pop2.waitForFunction(async () => (await chrome.storage.local.get('fylo.analytics'))['fylo.analytics'] === false);
+    await sw.evaluate(() => chrome.runtime.onMessage.hasListeners()); // worker alive
+    await pop2.evaluate(() => chrome.runtime.sendMessage({ type: 'track', event: 'should_not_send' }));
+    await pop2.waitForTimeout(500);
+    assert.equal(mock.log.filter((l) => l.event).length, before, 'no events after switching stats off');
+    await pop2.check('#stats');
+    ok('Privacy: chats stored only as SHA-256 hashes; "Send anonymous usage stats" off stops all events');
+
     const pop3 = await ctx.newPage();
     await pop3.goto(`chrome-extension://${extId}/src/popup/popup.html`);
     const [ztab] = await Promise.all([ctx.waitForEvent('page'), pop3.setInputFiles('#file', { name: 'my-portfolio.zip', mimeType: 'application/zip', buffer: fx.ZIP_BYTES })]);

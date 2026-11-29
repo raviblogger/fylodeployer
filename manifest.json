@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Code to Website: 1-Click Publish for ChatGPT, Claude & Gemini",
   "short_name": "Fylo Deployer",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Turn HTML from ChatGPT, Claude or Gemini into a live website in one click. No hosting setup, no tokens. Powered by Fylo.Host.",
   "icons": {
     "16": "icons/icon16.png",

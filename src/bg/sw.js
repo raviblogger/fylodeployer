@@ -27,6 +27,7 @@ async function installId() {
   return id;
 }
 async function track(event, props = {}) {
+  if ((await store.get('fylo.analytics', true)) === false) return; // switched off in the popup
   try {
     await fetch(`${FYLO}/fh-i/i/v0/e/`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -157,6 +158,13 @@ async function api(method, path, body) {
   return j;
 }
 
+/* Chats are remembered as a SHA-256 of their URL, so no browsing history is stored. */
+async function chatId(chatKey) {
+  if (!chatKey) return null;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatKey));
+  return 'c_' + Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /* ---------- publishing ---------- */
 const RESERVED = ['www', 'mail', 'ftp', 'admin', 'api', 'fylo', 'app', 'dev', 'test', 'staging', 'support', 'help', 'blog'];
 function slugify(s) {
@@ -194,7 +202,7 @@ async function publishAnon(item, slug) {
 
 /* Logged in: /api/v1/sites (JSON html, or multipart ZIP). Same chat → PUT the same site, unless asNew. */
 async function publishAccount(item, slug, asNew) {
-  const chatKey = item.chatKey;
+  const chatKey = await chatId(item.chatKey);
   const map = await store.get('fylo.sites', {});
   const existing = chatKey && !asNew ? map[chatKey] : null;
   if (existing?.id) {
@@ -286,7 +294,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
           const { b64, ...rest } = v; // the page only needs the name and size of a ZIP
           return reply({ ok: true, item: rest });
         }
-        case 'site.for': { const map = await store.get('fylo.sites', {}); const signedIn = !!(await store.get('fylo.tokens')); return reply({ ok: true, site: signedIn && msg.chatKey ? map[msg.chatKey] || null : null }); }
+        case 'site.for': { const map = await store.get('fylo.sites', {}); const signedIn = !!(await store.get('fylo.tokens')); const k = await chatId(msg.chatKey); return reply({ ok: true, site: signedIn && k ? map[k] || null : null }); }
+        case 'analytics.get': return reply({ ok: true, on: (await store.get('fylo.analytics', true)) !== false });
+        case 'analytics.set': { await store.set({ 'fylo.analytics': !!msg.on }); return reply({ ok: true }); }
         case 'openPreview': { await openPreviewTab(msg.id); return reply({ ok: true }); }
         case 'publish': return reply(await publish(msg));
         case 'history': return reply({ ok: true, history: await store.get('fylo.history', []) });

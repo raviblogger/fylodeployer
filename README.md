@@ -52,8 +52,14 @@ The selectors are tested on fixture pages, not the real sites, so check each one
 | `src/preview/frame.*` | Sandboxed preview frame: inline + CDN scripts run as they will live |
 | `src/popup/*` | Account, paste box, recent sites |
 
+## Privacy
+See [PRIVACY.md](PRIVACY.md). Chats are remembered only as SHA-256 hashes, and usage stats can be switched off in the popup.
+
+## Chrome Web Store
+Submission kit (listing text, privacy-tab answers, reviewer notes): [store/LISTING.md](store/LISTING.md). Images are in `store/images/`; rebuild them with `node store/make-images.js`.
+
 ## Analytics (PostHog via `fylo.host/fh-i`)
-`ext_install`, `ext_publish_click`, `ext_publish_ok` (`mode`: anon/account, `updated`), `ext_publish_fail` (`code`), `ext_login`, `ext_keep_live_click`, `ext_react_click`. `distinct_id` is a random install id. Fylo calls also send `X-Fylo-Source: extension:deployer`.
+`ext_install`, `ext_publish_click`, `ext_publish_ok` (`mode`: anon/account, `updated`), `ext_publish_fail` (`code`), `ext_login`, `ext_keep_live_click`, `ext_react_click`. `distinct_id` is a random install id. Users can switch events off in the popup. Fylo calls also send `X-Fylo-Source: extension:deployer`.
 
 ## Web Store listing
 - **Name:** AI Code to Website: 1-Click Publish for ChatGPT, Claude & Gemini
@@ -69,5 +75,5 @@ React/JSX builds, remote selector updates (a DOM change on a chat site needs a n
 ```
 node tests/detect.test.js                    # detection + merge unit tests
 npm i -D playwright && npx playwright install chromium
-node tests/e2e.js                            # 26 checks: real Chromium, fake chat pages, mock fylo.host
+node tests/e2e.js                            # 27 checks: real Chromium, fake chat pages, mock fylo.host
 ```

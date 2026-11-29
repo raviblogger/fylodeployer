@@ -66,6 +66,10 @@
   };
   function fail(m) { let e = document.querySelector('.err'); if (!e) { e = document.createElement('p'); e.className = 'err'; $('file').closest('section').appendChild(e); } e.textContent = m; }
 
+  /* Anonymous usage stats: on by default, off here stops every event. */
+  send({ type: 'analytics.get' }).then((r) => { $('stats').checked = !!r?.on; });
+  $('stats').onchange = () => send({ type: 'analytics.set', on: $('stats').checked });
+
   acct();
   recent();
 })();
