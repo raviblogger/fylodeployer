@@ -66,6 +66,20 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     const extId = new URL(sw.url()).host;
     ok(`extension loaded (${extId}), manifest incl. sandbox CSP accepted`);
 
+    /* ================= welcome page on install ================= */
+    const welcome = ctx.pages().find((p) => p.url().endsWith('/src/welcome/welcome.html')) || await ctx.waitForEvent('page', { predicate: (p) => p.url().endsWith('/src/welcome/welcome.html'), timeout: 10000 });
+    await welcome.waitForLoadState();
+    assert((await welcome.textContent('h1')).includes('Thanks for installing'));
+    await welcome.waitForSelector('#login');
+    await welcome.setViewportSize({ width: 1280, height: 900 });
+    await welcome.screenshot({ path: `${SHOTS}/0-welcome.png`, fullPage: true });
+    const [sample] = await Promise.all([ctx.waitForEvent('page'), welcome.click('#try')]);
+    await sample.waitForSelector('#go:not([disabled])');
+    assert.equal(await sample.inputValue('#name'), 'My First Fylo Site');
+    await sample.mainFrame().childFrames()[0].waitForSelector('h1');
+    await sample.close();
+    ok('Welcome page opens on install (thanks + guide); "Try it with a sample page" opens the preview with a sample site');
+
     /* ================= ChatGPT ================= */
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push('chatgpt: ' + e.message));
@@ -307,7 +321,7 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     ok('Popup upload: a .zip while logged out → anonymous /api/upload with the 30-minute card');
 
     const events = mock.log.filter((l) => l.event).map((l) => l.event);
-    for (const e of ['ext_install', 'ext_publish_click', 'ext_publish_ok', 'ext_keep_live_click', 'ext_login', 'ext_react_click', 'ext_publish_fail']) assert(events.includes(e), 'missing event ' + e);
+    for (const e of ['ext_welcome_try', 'ext_install', 'ext_publish_click', 'ext_publish_ok', 'ext_keep_live_click', 'ext_login', 'ext_react_click', 'ext_publish_fail']) assert(events.includes(e), 'missing event ' + e);
     ok('PostHog events sent through /fh-i: ' + [...new Set(events)].join(', '));
 
     assert.deepEqual(errors, [], 'page errors: ' + errors.join('; '));

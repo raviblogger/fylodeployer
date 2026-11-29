@@ -260,7 +260,10 @@ function openPreviewTab(id) {
 /* ---------- right-click menu ---------- */
 chrome.runtime.onInstalled.addListener((d) => {
   chrome.contextMenus.create({ id: 'fylo-publish-selection', title: 'Publish selection to Fylo', contexts: ['selection'] });
-  if (d.reason === 'install') track('ext_install');
+  if (d.reason === 'install') {
+    track('ext_install');
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome/welcome.html') }); // thanks + guide, first install only
+  }
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -298,6 +301,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
         case 'analytics.get': return reply({ ok: true, on: (await store.get('fylo.analytics', true)) !== false });
         case 'analytics.set': { await store.set({ 'fylo.analytics': !!msg.on }); return reply({ ok: true }); }
         case 'openPreview': { await openPreviewTab(msg.id); return reply({ ok: true }); }
+        case 'openWelcome': { await chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome/welcome.html') }); return reply({ ok: true }); }
         case 'publish': return reply(await publish(msg));
         case 'history': return reply({ ok: true, history: await store.get('fylo.history', []) });
         case 'track': { track(msg.event, msg.props || {}); return reply({ ok: true }); }

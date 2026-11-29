@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome to Fylo Deployer</title>
+<link rel="icon" href="../../icons/icon32.png">
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://fylo.host" target="_blank" rel="noopener"><img src="../../icons/icon48.png" alt="">Fylo Deployer</a>
+    <a class="link" href="https://fylo.host" target="_blank" rel="noopener">fylo.host</a>
+  </header>
+
+  <main>
+    <!-- Thanks -->
+    <section class="hero">
+      <p class="eyebrow">Installed and ready</p>
+      <h1>Thanks for installing Fylo Deployer</h1>
+      <p class="lead">You can now turn HTML from any AI chat into a live website in one click. Here's how it works, in under a minute.</p>
+      <div class="cta">
+        <button type="button" id="try" class="primary">Try it with a sample page</button>
+        <a class="ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a>
+        <a class="ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
+        <a class="ghost" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a>
+      </div>
+    </section>
+
+    <!-- Pin -->
+    <section class="pin">
+      <div class="pin-art" aria-hidden="true">
+        <span class="puzzle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11h-1V7a2 2 0 0 0-2-2h-4V4a2 2 0 1 0-4 0v1H4v5h1a2 2 0 1 1 0 4H4v5h5v-1a2 2 0 1 1 4 0v1h5v-5h1a2 2 0 1 0 0-4z"/></svg></span>
+        <span class="arrow">→</span>
+        <span class="pinned"><img src="../../icons/icon32.png" alt=""><svg viewBox="0 0 24 24" width="14" height="14" fill="#4f46e5"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg></span>
+      </div>
+      <div>
+        <h2>First, pin it to your toolbar</h2>
+        <p>Click the puzzle icon at the top right of Chrome, then the pin next to <b>Fylo Deployer</b>. The popup is then one click away, for pasting code, uploading files and seeing your recent sites.</p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section>
+      <h2 class="h">How it works</h2>
+      <ol class="steps">
+        <li>
+          <div class="art chat" aria-hidden="true"><span class="bubble">Make me a landing page for my café. One HTML file.</span></div>
+          <h3><span class="n">1</span>Ask your AI for a web page</h3>
+          <p>In ChatGPT, Claude or Gemini, ask for "a single HTML file" for whatever you need: a landing page, a portfolio, an event page.</p>
+        </li>
+        <li>
+          <div class="art code" aria-hidden="true"><div class="bar"><span>html</span><span class="pill"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Publish</span><span class="copy">Copy</span></div><i></i><i class="s"></i><i></i></div>
+          <h3><span class="n">2</span>Click Publish</h3>
+          <p>The indigo <b>Publish</b> button shows up on HTML code blocks, on Claude's file cards (HTML pages and ZIPs) and next to the answer's Copy button.</p>
+        </li>
+        <li>
+          <div class="art live" aria-hidden="true"><span class="ok">● Live</span><b>my-cafe.fylo.dev</b><span class="sub">Ready to share</span></div>
+          <h3><span class="n">3</span>Check the preview and go live</h3>
+          <p>See it on desktop and mobile, name it, then publish. You get a real link straight away. Publish again from the same chat to update the same site.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Keep sites live -->
+    <section>
+      <h2 class="h">Keep your sites live with Fylo.Host</h2>
+      <div class="plans">
+        <div class="plan">
+          <h3>Without an account</h3>
+          <p class="big">30 minutes</p>
+          <p>Every site works right away and stays live for 30 minutes. Good for a quick look or sharing a draft.</p>
+        </div>
+        <div class="plan main">
+          <h3>With a Fylo.Host account</h3>
+          <p class="big">Stays live</p>
+          <ul>
+            <li>7-day free trial, no card needed</li>
+            <li>Connect your own domain</li>
+            <li>Edit pages, add a blog and forms, see visitors</li>
+            <li>Fast global hosting on Cloudflare's network</li>
+          </ul>
+          <div id="acct" class="acct"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- More ways -->
+    <section>
+      <h2 class="h">More ways to publish</h2>
+      <div class="ways">
+        <div><h3>Paste code</h3><p>Open the popup, paste HTML from anywhere and click <b>Preview &amp; publish</b>.</p></div>
+        <div><h3>Upload a file</h3><p>In the popup, upload a <b>.html</b> page or a <b>.zip</b> of a whole site. Fylo unzips it for you.</p></div>
+        <div><h3>Right-click</h3><p>Select code on any website, right-click and choose <b>Publish selection to Fylo</b>.</p></div>
+      </div>
+    </section>
+
+    <p class="note">Tip: React apps that need a build step can't be published yet. Ask the AI for "a single HTML file" instead.</p>
+  </main>
+
+  <footer>
+    <span>Need help? <a href="https://fylo.host/contact" target="_blank" rel="noopener">Contact us</a></span>
+    <span><a href="https://fylo.host/docs/" target="_blank" rel="noopener">Fylo.Host docs</a> · <a href="https://fylo.host/pricing" target="_blank" rel="noopener">Pricing</a> · <a href="https://github.com/raviblogger/fylodeployer/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></span>
+  </footer>
+  <script src="welcome.js"></script>
+</body>
+</html>

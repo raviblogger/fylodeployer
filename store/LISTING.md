@@ -1,4 +1,4 @@
-# Chrome Web Store submission kit — Fylo Deployer v1.3.0
+# Chrome Web Store submission kit — Fylo Deployer v1.4.0
 
 Everything the [Developer Dashboard](https://chrome.google.com/webstore/devconsole) asks for, in form order. Copy the blocks as they are.
 
@@ -9,13 +9,13 @@ Everything the [Developer Dashboard](https://chrome.google.com/webstore/devconso
 - [ ] Developer account registered (one-time US$5 fee) with 2-step verification on.
 - [ ] Contact email verified in **Account** settings.
 - [ ] **Trader declaration** (Account → Trader status): Fylo.Host is a business, so declare **Trader**. It needs a verified email and phone number plus your address: Road No-17, VKI Area, Jaipur, Rajasthan, India. These are shown publicly to EU users.
-- [ ] Reload v1.3.0 unpacked and check once on the live sites: a Publish button on an HTML code block in ChatGPT, Claude and Gemini, plus a Claude file card. The images below were made on test pages, and reviewers will try the real sites.
+- [ ] Reload v1.4.0 unpacked and check once on the live sites: a Publish button on an HTML code block in ChatGPT, Claude and Gemini, plus a Claude file card. The images below were made on test pages, and reviewers will try the real sites.
 
 ---
 
 ## 1. Package
 
-Upload **`fylo-deployer-v1.3.0.zip`**. It holds only `manifest.json`, `icons/` and `src/`.
+Upload **`fylo-deployer-v1.4.0.zip`**. It holds only `manifest.json`, `icons/` and `src/`.
 
 The name, summary and icon come from the manifest:
 - **Name:** AI Code to Website: 1-Click Publish for ChatGPT, Claude & Gemini (64 of 75 characters)

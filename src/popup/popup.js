@@ -70,6 +70,8 @@
   send({ type: 'analytics.get' }).then((r) => { $('stats').checked = !!r?.on; });
   $('stats').onchange = () => send({ type: 'analytics.set', on: $('stats').checked });
 
+  $('guide').onclick = async (e) => { e.preventDefault(); await send({ type: 'openWelcome' }); window.close(); };
+
   acct();
   recent();
 })();

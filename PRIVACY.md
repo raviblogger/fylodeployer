@@ -27,7 +27,7 @@ After you log in, the extension gets your Fylo account email and plan from fylo.
 - The item you are previewing, in session storage. Chrome clears it when you close the browser.
 
 ### 5. Anonymous usage statistics (user activity)
-To see whether the extension works and where it fails, it sends a few events: installed, Publish clicked, publish succeeded or failed (with an error code), logged in, "Keep it live" clicked, and the React "coming soon" notice clicked. Each event carries a random install ID created by the extension, the extension version, which AI site it happened on (for example `chatgpt.com`), and details of the publish (anonymous or account, HTML or ZIP, new or update).
+To see whether the extension works and where it fails, it sends a few events: installed, Publish clicked, publish succeeded or failed (with an error code), logged in, "Keep it live" clicked, the React "coming soon" notice clicked, and the welcome page's "Try it with a sample page" and "Log in" buttons clicked. Each event carries a random install ID created by the extension, the extension version, which AI site it happened on (for example `chatgpt.com`), and details of the publish (anonymous or account, HTML or ZIP, new or update).
 
 Events never include your code, files, chat content, chat addresses or anything typed on the page. They go through fylo.host to PostHog, our analytics provider. You can switch them off at any time with **Send anonymous usage stats** in the extension popup.
 

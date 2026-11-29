@@ -12,6 +12,8 @@ Chrome extension (MV3). It puts a **Publish** button wherever publishable code s
 | Any reply's action row | A Publish icon beside Copy (like ChatSave's Export); several items → a menu, ZIP first |
 | No toolbar found | A "Publish to Fylo" bar under the code block |
 
+On first install a **welcome page** opens (`src/welcome/`): thanks, a 3-step guide, "Try it with a sample page", and login / 7-day trial. The popup's **Guide** link reopens it.
+
 The popup also has a paste box and a **.html / .zip upload**, and right-click "Publish selection to Fylo" works on any site.
 
 - **Logged out:** publishes through the same anonymous `/api/upload` as the homepage widget. The site is live for 30 minutes, then **Keep it live** logs in (or signs up for the 7-day trial) and republishes the same code into the account.
@@ -51,6 +53,7 @@ The selectors are tested on fixture pages, not the real sites, so check each one
 | `src/preview/preview.*` | Preview + publish UI (iframe over the chat, or a tab) |
 | `src/preview/frame.*` | Sandboxed preview frame: inline + CDN scripts run as they will live |
 | `src/popup/*` | Account, paste box, recent sites |
+| `src/welcome/*` | Welcome + guide page, opened once on install |
 
 ## Privacy
 See [PRIVACY.md](PRIVACY.md). Chats are remembered only as SHA-256 hashes, and usage stats can be switched off in the popup.
@@ -59,7 +62,7 @@ See [PRIVACY.md](PRIVACY.md). Chats are remembered only as SHA-256 hashes, and u
 Submission kit (listing text, privacy-tab answers, reviewer notes): [store/LISTING.md](store/LISTING.md). Images are in `store/images/`; rebuild them with `node store/make-images.js`.
 
 ## Analytics (PostHog via `fylo.host/fh-i`)
-`ext_install`, `ext_publish_click`, `ext_publish_ok` (`mode`: anon/account, `updated`), `ext_publish_fail` (`code`), `ext_login`, `ext_keep_live_click`, `ext_react_click`. `distinct_id` is a random install id. Users can switch events off in the popup. Fylo calls also send `X-Fylo-Source: extension:deployer`.
+`ext_install`, `ext_welcome_try`, `ext_welcome_login`, `ext_publish_click`, `ext_publish_ok` (`mode`: anon/account, `updated`), `ext_publish_fail` (`code`), `ext_login`, `ext_keep_live_click`, `ext_react_click`. `distinct_id` is a random install id. Users can switch events off in the popup. Fylo calls also send `X-Fylo-Source: extension:deployer`.
 
 ## Web Store listing
 - **Name:** AI Code to Website: 1-Click Publish for ChatGPT, Claude & Gemini
@@ -75,5 +78,5 @@ React/JSX builds, remote selector updates (a DOM change on a chat site needs a n
 ```
 node tests/detect.test.js                    # detection + merge unit tests
 npm i -D playwright && npx playwright install chromium
-node tests/e2e.js                            # 27 checks: real Chromium, fake chat pages, mock fylo.host
+node tests/e2e.js                            # 28 checks: real Chromium, fake chat pages, mock fylo.host
 ```
