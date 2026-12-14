@@ -197,6 +197,9 @@ async function publishAnon(item, slug) {
   const r = await fetch(`${FYLO}/api/upload`, { method: 'POST', headers: { 'X-Fylo-Source': SOURCE }, body: fd });
   let j = {}; try { j = JSON.parse(await r.text()); } catch (_) {}
   if (!r.ok || j.error || !j.url) throw apiError(r, j);
+  /* Remember it per chat so a second logged-out publish can say "log in to keep one link". */
+  const k = await chatId(item.chatKey);
+  if (k) { const m = await store.get('fylo.anonSites', {}); m[k] = { url: j.url, expiresAt: j.expiresAt || null }; await store.set({ 'fylo.anonSites': m }); }
   return { url: j.url, expiresAt: j.expiresAt || null, id: null };
 }
 
@@ -297,7 +300,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
           const { b64, ...rest } = v; // the page only needs the name and size of a ZIP
           return reply({ ok: true, item: rest });
         }
-        case 'site.for': { const map = await store.get('fylo.sites', {}); const signedIn = !!(await store.get('fylo.tokens')); const k = await chatId(msg.chatKey); return reply({ ok: true, site: signedIn && k ? map[k] || null : null }); }
+        case 'site.for': {
+          const signedIn = !!(await store.get('fylo.tokens')); const k = await chatId(msg.chatKey);
+          if (!k) return reply({ ok: true, site: null });
+          if (signedIn) return reply({ ok: true, site: (await store.get('fylo.sites', {}))[k] || null });
+          const a = (await store.get('fylo.anonSites', {}))[k]; // logged out: the last anonymous link from this chat, while it's live
+          return reply({ ok: true, site: a && (!a.expiresAt || Date.parse(a.expiresAt) > Date.now()) ? { ...a, anon: true } : null });
+        }
         case 'analytics.get': return reply({ ok: true, on: (await store.get('fylo.analytics', true)) !== false });
         case 'analytics.set': { await store.set({ 'fylo.analytics': !!msg.on }); return reply({ ok: true }); }
         case 'openPreview': { await openPreviewTab(msg.id); return reply({ ok: true }); }

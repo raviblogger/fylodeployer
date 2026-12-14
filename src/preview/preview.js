@@ -48,7 +48,9 @@
     if (status.connected) {
       who.innerHTML = `Publishing to your Fylo account${status.email ? ` (<b>${esc(status.email)}</b>)` : ''}.`;
     } else {
-      who.innerHTML = 'Not logged in: your site stays live for 30 minutes. <button type="button" class="link" id="login">Log in</button> to keep it.';
+      who.innerHTML = site?.anon
+        ? `You already published this chat to <b>${esc(site.url.replace(/^https?:\/\//, ''))}</b>. Logged out, every publish makes a new link. <button type="button" class="link" id="login">Log in</button> to keep one link and update it from this chat.`
+        : 'Not logged in: your site stays live for 30 minutes. <button type="button" class="link" id="login">Log in</button> to keep it.';
       $('login').onclick = async () => { await login(); };
     }
     const updating = status.connected && site && !$('asNew').checked;
@@ -61,7 +63,7 @@
   async function refresh() {
     status = await send({ type: 'status' }).catch(() => ({ connected: false })) || { connected: false };
     site = null;
-    if (status.connected && item?.chatKey) site = (await send({ type: 'site.for', chatKey: item.chatKey }))?.site || null;
+    if (item?.chatKey) site = (await send({ type: 'site.for', chatKey: item.chatKey }))?.site || null;
     renderWho();
   }
 

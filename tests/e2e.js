@@ -130,6 +130,13 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     assert(/^(29|30):\d\d$/.test(left), left);
     ok(`Anonymous publish → /api/upload as coffee-co.html with merged code; 30-min countdown ${left}`);
 
+    await modalFrame.click('#again');
+    await modalFrame.waitForFunction(() => document.querySelector('#who').textContent.includes('You already published this chat') && document.querySelector('#go').textContent === 'Publish');
+    await modalFrame.click('#go');
+    await modalFrame.waitForSelector('#done:not([hidden])');
+    assert.equal(mock.log.filter((l) => l.path === '/api/upload').length, 2);
+    ok('Logged out, same chat again: says it makes a new link and nudges to log in');
+
     /* ---------- Keep it live ---------- */
     await modalFrame.click('#keep');
     await modalFrame.waitForFunction(() => document.querySelector('#doneSub').textContent.includes('account'), null, { timeout: 15000 });
