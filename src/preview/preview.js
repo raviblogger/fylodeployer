@@ -49,7 +49,7 @@
       who.innerHTML = `Publishing to your Fylo account${status.email ? ` (<b>${esc(status.email)}</b>)` : ''}.`;
     } else {
       who.innerHTML = site?.anon
-        ? `You already published this chat to <b>${esc(site.url.replace(/^https?:\/\//, ''))}</b>. Logged out, every publish makes a new link. <button type="button" class="link" id="login">Log in</button> to keep one link and update it from this chat.`
+        ? `You already published this chat to <b>${esc(site.url.replace(/^https?:\/\//, ''))}</b>. Logged out, every publish makes a new link. <button type="button" class="link" id="login">Log in</button> to keep that link and update it from this chat.`
         : 'Not logged in: your site stays live for 30 minutes. <button type="button" class="link" id="login">Log in</button> to keep it.';
       $('login').onclick = async () => { await login(); };
     }
@@ -102,6 +102,7 @@
     $('anon').hidden = r.mode !== 'anon';
     $('doneTitle').textContent = r.pending ? 'Waiting for your approval' : r.updated ? 'Your site is updated' : 'Your site is live';
     $('doneSub').textContent = r.pending ? 'AI Safe Mode is on, so this change is not live yet. Approve it in your Fylo dashboard and it goes live at this URL.'
+      : r.claimed ? 'Moved into your Fylo account. Same link, no time limit.'
       : r.mode === 'anon' ? 'Anyone with the link can see it.' : r.updated ? 'Same URL, new version.' : 'Saved in your Fylo account.';
     clearInterval(timer);
     if (r.mode === 'anon' && r.expiresAt) {

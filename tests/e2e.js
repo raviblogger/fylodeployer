@@ -142,10 +142,13 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     await modalFrame.waitForFunction(() => document.querySelector('#doneSub').textContent.includes('account'), null, { timeout: 15000 });
     assert.equal(mock.log.find((l) => l.path === '/oauth/register').clientName, 'Fylo Deployer (browser extension)');
     assert(/code_verifier=/.test(mock.log.find((l) => l.path === '/oauth/token').body));
-    const created = mock.log.filter((l) => l.path === '/api/v1/sites' && l.method === 'POST').at(-1);
-    assert.equal(created.json.subdomain, 'coffee-co');
-    assert.equal(await modalFrame.textContent('#url'), 'coffee-co.fylo.dev');
-    ok('Keep it live: OAuth (PKCE, registered as "Fylo Deployer") then POST /api/v1/sites → coffee-co.fylo.dev');
+    const claimReq = mock.log.filter((l) => l.path === '/api/v1/sites/claim').at(-1);
+    assert(/^p\d+$/.test(JSON.parse(claimReq.body).project_id) && claimReq.headers.authorization === 'Bearer fylo_at_test', 'claims with the projectId from /api/upload, signed in');
+    const lastAnon = await modalFrame.textContent('#url');
+    assert(/^coffee-co-a\d+\.fylo\.live$/.test(lastAnon), lastAnon);
+    assert(!mock.log.some((l) => l.method === 'PUT' || (l.path === '/api/v1/sites' && l.method === 'POST')), 'same code: claimed, nothing re-uploaded');
+    assert.equal(await modalFrame.textContent('#doneSub'), 'Moved into your Fylo account. Same link, no time limit.');
+    ok(`Keep it live: OAuth (PKCE, registered as "Fylo Deployer") then claims the anonymous link → ${lastAnon}, same URL`);
 
     /* ---------- Update site, Publish as new, plan limit ---------- */
     await modalFrame.click('#again');
@@ -170,9 +173,14 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     await modalFrame.check('#asNew');
     await modalFrame.click('#go');
     await modalFrame.waitForFunction(() => document.querySelector('#doneTitle').textContent === 'Your site is live');
+    assert.equal(mock.log.filter((l) => l.path === '/api/v1/sites' && l.method === 'POST').at(-1).json.subdomain, 'coffee-co');
+    await modalFrame.click('#again');
+    await modalFrame.check('#asNew');
+    await modalFrame.click('#go');
+    await modalFrame.waitForFunction(() => !document.querySelector('#done').hidden && document.querySelector('#doneTitle').textContent === 'Your site is live');
     const retry = mock.log.filter((l) => l.path === '/api/v1/sites' && l.method === 'POST').at(-1).json.subdomain;
     assert(/^coffee-co-[a-z0-9]{4}$/.test(retry), retry);
-    ok(`"Publish as a new site": taken name retried as ${retry}`);
+    ok(`"Publish as a new site": POSTs coffee-co; again, the taken name is retried as ${retry}`);
 
     await modalFrame.click('#again');
     await modalFrame.check('#asNew');

@@ -197,9 +197,9 @@ async function publishAnon(item, slug) {
   const r = await fetch(`${FYLO}/api/upload`, { method: 'POST', headers: { 'X-Fylo-Source': SOURCE }, body: fd });
   let j = {}; try { j = JSON.parse(await r.text()); } catch (_) {}
   if (!r.ok || j.error || !j.url) throw apiError(r, j);
-  /* Remember it per chat so a second logged-out publish can say "log in to keep one link". */
+  /* Remember it per chat: a second logged-out publish nudges to log in, and logging in claims this link (projectId is the claim secret). */
   const k = await chatId(item.chatKey);
-  if (k) { const m = await store.get('fylo.anonSites', {}); m[k] = { url: j.url, expiresAt: j.expiresAt || null }; await store.set({ 'fylo.anonSites': m }); }
+  if (k) { const m = await store.get('fylo.anonSites', {}); m[k] = { url: j.url, expiresAt: j.expiresAt || null, projectId: j.projectId || null, at: item.at }; await store.set({ 'fylo.anonSites': m }); }
   return { url: j.url, expiresAt: j.expiresAt || null, id: null };
 }
 
@@ -207,10 +207,25 @@ async function publishAnon(item, slug) {
 async function publishAccount(item, slug, asNew) {
   const chatKey = await chatId(item.chatKey);
   const map = await store.get('fylo.sites', {});
-  const existing = chatKey && !asNew ? map[chatKey] : null;
+  let existing = chatKey && !asNew ? map[chatKey] : null;
+  /* First logged-in publish from a chat that has a live anonymous link: move that link into the account. */
+  const anons = await store.get('fylo.anonSites', {});
+  const anon = chatKey && !asNew && !existing ? anons[chatKey] : null;
+  if (anon?.projectId) {
+    let c = null;
+    try { c = await api('POST', '/api/v1/sites/claim', { project_id: anon.projectId }); }
+    catch (e) { if (e.code === 'not_connected') throw e; } // expired, plan limit full, older server → a new site below
+    delete anons[chatKey]; await store.set({ 'fylo.anonSites': anons });
+    if (c?.id) {
+      existing = map[chatKey] = { id: c.id, url: c.url || anon.url };
+      await store.set({ 'fylo.sites': map });
+      if (anon.at === item.at) return { url: existing.url, id: c.id, updated: false, claimed: true }; // Keep it live: same code, nothing to upload
+    }
+  }
   if (existing?.id) {
     try {
       const s = await api('PUT', `/api/v1/sites/${existing.id}`, bodyFor(item, {}));
+      if (s.url && s.url !== existing.url) { map[chatKey] = { ...existing, url: s.url }; await store.set({ 'fylo.sites': map }); } // e.g. moved fylo.live → fylo.dev
       /* AI Safe Mode (website part on): the server stages the change (202) until the owner approves it in the dashboard. */
       return { url: s.url || existing.url, id: existing.id, updated: true, pending: !!s.pending, previewUrl: s.preview_url || null };
     } catch (e) { if (e.status !== 404) throw e; } // site deleted on Fylo → create a fresh one
@@ -246,7 +261,7 @@ async function publish({ id, title, asNew, from }) {
   if (i >= 0) hist.splice(i, 1);
   hist.unshift({ url: res.url, title: title || item.title || slug, mode, expiresAt: res.expiresAt || null, at: Date.now() });
   await store.set({ 'fylo.history': hist.slice(0, 10) });
-  track('ext_publish_ok', { mode, what, updated: !!res.updated, pending: !!res.pending, from: from || item.from });
+  track('ext_publish_ok', { mode, what, updated: !!res.updated, pending: !!res.pending, claimed: !!res.claimed, from: from || item.from });
   return { ok: true, mode, ...res };
 }
 
