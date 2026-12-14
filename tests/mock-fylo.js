@@ -3,6 +3,7 @@
 const http = require('http');
 const log = [];
 const sites = {};
+const anon = {}; // projectId → anonymous site, claimable once
 let n = 0;
 
 function readBody(req) { return new Promise((r) => { const c = []; req.on('data', (d) => c.push(d)); req.on('end', () => r(Buffer.concat(c))); }); }
@@ -29,6 +30,7 @@ const server = http.createServer(async (req, res) => {
     entry.fileName = name;
     if (auth) return json(res, 500, { error: 'test: upload must be anonymous' });
     const sub = name.replace(/\.html$/, '') + '-a' + (++n);
+    anon['p' + n] = { subdomain: sub, url: `https://${sub}.fylo.live` };
     return json(res, 200, { success: true, subdomain: sub, url: `https://${sub}.fylo.live`, expiresAt: new Date(Date.now() + 30 * 60000).toISOString(), projectId: 'p' + n });
   }
   if (u.pathname.startsWith('/api/v1/')) {
@@ -36,6 +38,13 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/v1/me') return json(res, 200, { id: 'u1', email: 'ravi@example.com', plan: 'starter', domain: 'fylo.dev' });
     const multipart = /^multipart\/form-data/.test(req.headers['content-type'] || '');
     const form = () => ({ subdomain: (entry.body.match(/name="subdomain"\r\n\r\n([^\r]+)/) || [])[1], fileName: (entry.body.match(/filename="([^"]+)"/) || [])[1], zip: entry.body.includes('PK\u0003\u0004') });
+    if (u.pathname === '/api/v1/sites/claim' && req.method === 'POST') {
+      const a = anon[JSON.parse(body).project_id];
+      if (!a) return json(res, 404, { error: { code: 'not_claimable', message: 'That site can no longer be moved into your account' } });
+      delete anon[JSON.parse(body).project_id];
+      const id = 'site' + (++n); sites[id] = { id, ...a };
+      return json(res, 200, sites[id]);
+    }
     if (u.pathname === '/api/v1/sites' && req.method === 'POST') {
       const b = multipart ? form() : JSON.parse(body);
       entry.json = b;
@@ -48,7 +57,9 @@ const server = http.createServer(async (req, res) => {
     const m = u.pathname.match(/^\/api\/v1\/sites\/([\w-]+)$/);
     if (m && req.method === 'PUT') {
       const s = sites[m[1]]; if (!s) return json(res, 404, { error: { code: 'not_found', message: 'No such site' } });
-      entry.json = multipart ? form() : JSON.parse(body); s.html = entry.json.html;
+      entry.json = multipart ? form() : JSON.parse(body);
+      if (module.exports.safeMode) return json(res, 202, { ...s, pending: true, ai_safe_mode: true, preview_url: `https://fylo.host/preview/${s.id}` }); // staged, not live
+      s.html = entry.json.html;
       return json(res, 200, s);
     }
   }

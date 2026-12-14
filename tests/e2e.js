@@ -130,32 +130,59 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     assert(/^(29|30):\d\d$/.test(left), left);
     ok(`Anonymous publish → /api/upload as coffee-co.html with merged code; 30-min countdown ${left}`);
 
+    await modalFrame.click('#again');
+    await modalFrame.waitForFunction(() => document.querySelector('#who').textContent.includes('You already published this chat') && document.querySelector('#go').textContent === 'Publish');
+    await modalFrame.click('#go');
+    await modalFrame.waitForSelector('#done:not([hidden])');
+    assert.equal(mock.log.filter((l) => l.path === '/api/upload').length, 2);
+    ok('Logged out, same chat again: says it makes a new link and nudges to log in');
+
     /* ---------- Keep it live ---------- */
     await modalFrame.click('#keep');
     await modalFrame.waitForFunction(() => document.querySelector('#doneSub').textContent.includes('account'), null, { timeout: 15000 });
     assert.equal(mock.log.find((l) => l.path === '/oauth/register').clientName, 'Fylo Deployer (browser extension)');
     assert(/code_verifier=/.test(mock.log.find((l) => l.path === '/oauth/token').body));
-    const created = mock.log.filter((l) => l.path === '/api/v1/sites' && l.method === 'POST').at(-1);
-    assert.equal(created.json.subdomain, 'coffee-co');
-    assert.equal(await modalFrame.textContent('#url'), 'coffee-co.fylo.dev');
-    ok('Keep it live: OAuth (PKCE, registered as "Fylo Deployer") then POST /api/v1/sites → coffee-co.fylo.dev');
+    const claimReq = mock.log.filter((l) => l.path === '/api/v1/sites/claim').at(-1);
+    assert(/^p\d+$/.test(JSON.parse(claimReq.body).project_id) && claimReq.headers.authorization === 'Bearer fylo_at_test', 'claims with the projectId from /api/upload, signed in');
+    const lastAnon = await modalFrame.textContent('#url');
+    assert(/^coffee-co-a\d+\.fylo\.live$/.test(lastAnon), lastAnon);
+    assert(!mock.log.some((l) => l.method === 'PUT' || (l.path === '/api/v1/sites' && l.method === 'POST')), 'same code: claimed, nothing re-uploaded');
+    assert.equal(await modalFrame.textContent('#doneSub'), 'Moved into your Fylo account. Same link, no time limit.');
+    ok(`Keep it live: OAuth (PKCE, registered as "Fylo Deployer") then claims the anonymous link → ${lastAnon}, same URL`);
 
     /* ---------- Update site, Publish as new, plan limit ---------- */
     await modalFrame.click('#again');
     await modalFrame.waitForFunction(() => document.querySelector('#go').textContent === 'Update site');
     await modalFrame.click('#go');
     await modalFrame.waitForFunction(() => document.querySelector('#doneTitle').textContent === 'Your site is updated');
-    assert(/\/api\/v1\/sites\/site\d+$/.test(mock.log.filter((l) => l.method === 'PUT').at(-1).path));
-    ok('Same chat again: "Update site" PUTs the same site');
+    const putPath = mock.log.filter((l) => l.method === 'PUT').at(-1).path;
+    assert(/\/api\/v1\/sites\/site\d+$/.test(putPath));
+    assert.equal(await modalFrame.getAttribute('#dash', 'href'), 'https://fylo.host/dashboard/pages/' + putPath.split('/').pop());
+    ok('Same chat again: "Update site" PUTs the same site; "Edit in Fylo" opens Pages with that site selected');
+
+    mock.safeMode = true;
+    await modalFrame.click('#again');
+    await modalFrame.waitForFunction(() => document.querySelector('#go').textContent === 'Update site');
+    await modalFrame.click('#go');
+    await modalFrame.waitForFunction(() => document.querySelector('#doneTitle').textContent === 'Waiting for your approval');
+    assert.equal(await modalFrame.getAttribute('#dash', 'href'), 'https://fylo.host/dashboard/ai-safe-mode');
+    assert(/\/preview\/site\d+$/.test(await modalFrame.getAttribute('#open', 'href')));
+    mock.safeMode = false;
+    ok('AI Safe Mode on: update says it waits for approval, links the preview and the approval page');
 
     await modalFrame.click('#again');
     await modalFrame.waitForFunction(() => document.querySelector('#go').textContent === 'Update site');
     await modalFrame.check('#asNew');
     await modalFrame.click('#go');
     await modalFrame.waitForFunction(() => document.querySelector('#doneTitle').textContent === 'Your site is live');
+    assert.equal(mock.log.filter((l) => l.path === '/api/v1/sites' && l.method === 'POST').at(-1).json.subdomain, 'coffee-co');
+    await modalFrame.click('#again');
+    await modalFrame.check('#asNew');
+    await modalFrame.click('#go');
+    await modalFrame.waitForFunction(() => !document.querySelector('#done').hidden && document.querySelector('#doneTitle').textContent === 'Your site is live');
     const retry = mock.log.filter((l) => l.path === '/api/v1/sites' && l.method === 'POST').at(-1).json.subdomain;
     assert(/^coffee-co-[a-z0-9]{4}$/.test(retry), retry);
-    ok(`"Publish as a new site": taken name retried as ${retry}`);
+    ok(`"Publish as a new site": POSTs coffee-co; again, the taken name is retried as ${retry}`);
 
     await modalFrame.click('#again');
     await modalFrame.check('#asNew');

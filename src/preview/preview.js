@@ -48,7 +48,9 @@
     if (status.connected) {
       who.innerHTML = `Publishing to your Fylo account${status.email ? ` (<b>${esc(status.email)}</b>)` : ''}.`;
     } else {
-      who.innerHTML = 'Not logged in: your site stays live for 30 minutes. <button type="button" class="link" id="login">Log in</button> to keep it.';
+      who.innerHTML = site?.anon
+        ? `You already published this chat to <b>${esc(site.url.replace(/^https?:\/\//, ''))}</b>. Logged out, every publish makes a new link. <button type="button" class="link" id="login">Log in</button> to keep that link and update it from this chat.`
+        : 'Not logged in: your site stays live for 30 minutes. <button type="button" class="link" id="login">Log in</button> to keep it.';
       $('login').onclick = async () => { await login(); };
     }
     const updating = status.connected && site && !$('asNew').checked;
@@ -61,7 +63,7 @@
   async function refresh() {
     status = await send({ type: 'status' }).catch(() => ({ connected: false })) || { connected: false };
     site = null;
-    if (status.connected && item?.chatKey) site = (await send({ type: 'site.for', chatKey: item.chatKey }))?.site || null;
+    if (item?.chatKey) site = (await send({ type: 'site.for', chatKey: item.chatKey }))?.site || null;
     renderWho();
   }
 
@@ -92,11 +94,16 @@
   function done(r) {
     $('done').hidden = false;
     $('url').href = r.url; $('url').textContent = r.url.replace(/^https?:\/\//, '');
-    $('open').href = r.url;
+    $('open').href = r.pending && r.previewUrl ? r.previewUrl : r.url;
+    $('open').textContent = r.pending && r.previewUrl ? 'Open preview' : 'Open site';
     $('dash').hidden = r.mode !== 'account';
+    $('dash').href = r.pending ? 'https://fylo.host/dashboard/ai-safe-mode' : r.id ? `https://fylo.host/dashboard/pages/${encodeURIComponent(r.id)}` : 'https://fylo.host/dashboard'; // Pages, with this site selected
+    $('dash').textContent = r.pending ? 'Approve in Fylo' : 'Edit in Fylo';
     $('anon').hidden = r.mode !== 'anon';
-    $('doneTitle').textContent = r.updated ? 'Your site is updated' : 'Your site is live';
-    $('doneSub').textContent = r.mode === 'anon' ? 'Anyone with the link can see it.' : r.updated ? 'Same URL, new version.' : 'Saved in your Fylo account.';
+    $('doneTitle').textContent = r.pending ? 'Waiting for your approval' : r.updated ? 'Your site is updated' : 'Your site is live';
+    $('doneSub').textContent = r.pending ? 'AI Safe Mode is on, so this change is not live yet. Approve it in your Fylo dashboard and it goes live at this URL.'
+      : r.claimed ? 'Moved into your Fylo account. Same link, no time limit.'
+      : r.mode === 'anon' ? 'Anyone with the link can see it.' : r.updated ? 'Same URL, new version.' : 'Saved in your Fylo account.';
     clearInterval(timer);
     if (r.mode === 'anon' && r.expiresAt) {
       const end = Date.parse(r.expiresAt);
