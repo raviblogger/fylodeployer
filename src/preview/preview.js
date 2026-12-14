@@ -94,11 +94,15 @@
   function done(r) {
     $('done').hidden = false;
     $('url').href = r.url; $('url').textContent = r.url.replace(/^https?:\/\//, '');
-    $('open').href = r.url;
+    $('open').href = r.pending && r.previewUrl ? r.previewUrl : r.url;
+    $('open').textContent = r.pending && r.previewUrl ? 'Open preview' : 'Open site';
     $('dash').hidden = r.mode !== 'account';
+    $('dash').href = r.pending ? 'https://fylo.host/dashboard/ai-safe-mode' : 'https://fylo.host/dashboard';
+    $('dash').textContent = r.pending ? 'Approve in Fylo' : 'Edit in Fylo';
     $('anon').hidden = r.mode !== 'anon';
-    $('doneTitle').textContent = r.updated ? 'Your site is updated' : 'Your site is live';
-    $('doneSub').textContent = r.mode === 'anon' ? 'Anyone with the link can see it.' : r.updated ? 'Same URL, new version.' : 'Saved in your Fylo account.';
+    $('doneTitle').textContent = r.pending ? 'Waiting for your approval' : r.updated ? 'Your site is updated' : 'Your site is live';
+    $('doneSub').textContent = r.pending ? 'AI Safe Mode is on, so this change is not live yet. Approve it in your Fylo dashboard and it goes live at this URL.'
+      : r.mode === 'anon' ? 'Anyone with the link can see it.' : r.updated ? 'Same URL, new version.' : 'Saved in your Fylo account.';
     clearInterval(timer);
     if (r.mode === 'anon' && r.expiresAt) {
       const end = Date.parse(r.expiresAt);

@@ -211,7 +211,8 @@ async function publishAccount(item, slug, asNew) {
   if (existing?.id) {
     try {
       const s = await api('PUT', `/api/v1/sites/${existing.id}`, bodyFor(item, {}));
-      return { url: s.url || existing.url, id: existing.id, updated: true };
+      /* AI Safe Mode (website part on): the server stages the change (202) until the owner approves it in the dashboard. */
+      return { url: s.url || existing.url, id: existing.id, updated: true, pending: !!s.pending, previewUrl: s.preview_url || null };
     } catch (e) { if (e.status !== 404) throw e; } // site deleted on Fylo → create a fresh one
   }
   let sub = slug, s;
@@ -245,7 +246,7 @@ async function publish({ id, title, asNew, from }) {
   if (i >= 0) hist.splice(i, 1);
   hist.unshift({ url: res.url, title: title || item.title || slug, mode, expiresAt: res.expiresAt || null, at: Date.now() });
   await store.set({ 'fylo.history': hist.slice(0, 10) });
-  track('ext_publish_ok', { mode, what, updated: !!res.updated, from: from || item.from });
+  track('ext_publish_ok', { mode, what, updated: !!res.updated, pending: !!res.pending, from: from || item.from });
   return { ok: true, mode, ...res };
 }
 

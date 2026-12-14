@@ -48,7 +48,9 @@ const server = http.createServer(async (req, res) => {
     const m = u.pathname.match(/^\/api\/v1\/sites\/([\w-]+)$/);
     if (m && req.method === 'PUT') {
       const s = sites[m[1]]; if (!s) return json(res, 404, { error: { code: 'not_found', message: 'No such site' } });
-      entry.json = multipart ? form() : JSON.parse(body); s.html = entry.json.html;
+      entry.json = multipart ? form() : JSON.parse(body);
+      if (module.exports.safeMode) return json(res, 202, { ...s, pending: true, ai_safe_mode: true, preview_url: `https://fylo.host/preview/${s.id}` }); // staged, not live
+      s.html = entry.json.html;
       return json(res, 200, s);
     }
   }

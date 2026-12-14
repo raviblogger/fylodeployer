@@ -155,6 +155,16 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     assert(/\/api\/v1\/sites\/site\d+$/.test(mock.log.filter((l) => l.method === 'PUT').at(-1).path));
     ok('Same chat again: "Update site" PUTs the same site');
 
+    mock.safeMode = true;
+    await modalFrame.click('#again');
+    await modalFrame.waitForFunction(() => document.querySelector('#go').textContent === 'Update site');
+    await modalFrame.click('#go');
+    await modalFrame.waitForFunction(() => document.querySelector('#doneTitle').textContent === 'Waiting for your approval');
+    assert.equal(await modalFrame.getAttribute('#dash', 'href'), 'https://fylo.host/dashboard/ai-safe-mode');
+    assert(/\/preview\/site\d+$/.test(await modalFrame.getAttribute('#open', 'href')));
+    mock.safeMode = false;
+    ok('AI Safe Mode on: update says it waits for approval, links the preview and the approval page');
+
     await modalFrame.click('#again');
     await modalFrame.waitForFunction(() => document.querySelector('#go').textContent === 'Update site');
     await modalFrame.check('#asNew');
