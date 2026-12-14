@@ -155,8 +155,10 @@ async function toastText(page) { return page.waitForFunction(`(() => { const t =
     await modalFrame.waitForFunction(() => document.querySelector('#go').textContent === 'Update site');
     await modalFrame.click('#go');
     await modalFrame.waitForFunction(() => document.querySelector('#doneTitle').textContent === 'Your site is updated');
-    assert(/\/api\/v1\/sites\/site\d+$/.test(mock.log.filter((l) => l.method === 'PUT').at(-1).path));
-    ok('Same chat again: "Update site" PUTs the same site');
+    const putPath = mock.log.filter((l) => l.method === 'PUT').at(-1).path;
+    assert(/\/api\/v1\/sites\/site\d+$/.test(putPath));
+    assert.equal(await modalFrame.getAttribute('#dash', 'href'), 'https://fylo.host/dashboard/pages/' + putPath.split('/').pop());
+    ok('Same chat again: "Update site" PUTs the same site; "Edit in Fylo" opens Pages with that site selected');
 
     mock.safeMode = true;
     await modalFrame.click('#again');

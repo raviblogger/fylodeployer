@@ -97,7 +97,7 @@
     $('open').href = r.pending && r.previewUrl ? r.previewUrl : r.url;
     $('open').textContent = r.pending && r.previewUrl ? 'Open preview' : 'Open site';
     $('dash').hidden = r.mode !== 'account';
-    $('dash').href = r.pending ? 'https://fylo.host/dashboard/ai-safe-mode' : 'https://fylo.host/dashboard';
+    $('dash').href = r.pending ? 'https://fylo.host/dashboard/ai-safe-mode' : r.id ? `https://fylo.host/dashboard/pages/${encodeURIComponent(r.id)}` : 'https://fylo.host/dashboard'; // Pages, with this site selected
     $('dash').textContent = r.pending ? 'Approve in Fylo' : 'Edit in Fylo';
     $('anon').hidden = r.mode !== 'anon';
     $('doneTitle').textContent = r.pending ? 'Waiting for your approval' : r.updated ? 'Your site is updated' : 'Your site is live';
